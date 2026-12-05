@@ -1,0 +1,12 @@
+CREATE DATABASE IF NOT EXISTS exam25;
+USE exam25;
+CREATE TABLE IF NOT EXISTS student (
+ id INT PRIMARY KEY,
+ name VARCHAR(100),
+ city VARCHAR(100),
+ phonenumber BIGINT,
+ salary DECIMAL(10,2),
+ date DATE,
+ gender VARCHAR(20),
+ hobby VARCHAR(255)
+);

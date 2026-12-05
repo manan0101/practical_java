@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h2>Student Management</h2>
+<form action="Student" method="post">
+    ID: <input type="number" name="id" required><br>
+    Name: <input name="name" required><br>
+    City: <input name="city" required><br>
+    Phone: <input name="phonenumber" type="tel" pattern="[0-9]{10}" required><br>
+    Salary: <input type="number" name="salary" step="0.01" min="0" required><br>
+    Date: <input type="date" name="date" required><br>
+    Gender:
+    <input type="radio" name="gender" value="Male" required>Male
+    <input type="radio" name="gender" value="Female">Female
+    <input type="radio" name="gender" value="Other">Other<br>
+    Hobby:
+    <input type="checkbox" name="hobby" value="Cricket">Cricket
+    <input type="checkbox" name="hobby" value="Music">Music
+    <input type="checkbox" name="hobby" value="Reading">Reading
+    <input type="checkbox" name="hobby" value="Dancing">Dancing<br><br>
+    <button name="action" value="insert">Insert</button>
+    <button name="action" value="update">Update</button>
+</form>
+<hr>
+<form action="Student" method="post">
+    ID: <input type="number" name="id" required>
+    <button name="action" value="delete">Delete</button>
+    <button formaction="display.jsp" formmethod="get">Search</button>
+</form>
+<a href="display.jsp">Display All Students</a>
+</body>
+</html>
