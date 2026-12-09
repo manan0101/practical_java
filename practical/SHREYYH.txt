@@ -1,0 +1,311 @@
+Hadoop Mapper & Reducer 
+==============================
+ 
+1. Display Name, Age, Gender & Diseases from the csv file. 
+Answer: 
+#!/usr/bin/env python3 
+import sys 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Name = col[0] 
+        Age = col[1] 
+        Gender = col[2] 
+        Disease = col[4] 
+        print(Name, Age, Gender, Disease) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+2. List the Name & Age of female patients who have Diabetes. 
+Answer: 
+#!/usr/bin/env python3 
+import sys 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Name = col[0] 
+        Age = col[1] 
+        Gender = col[2] 
+        Disease = col[4] 
+        if Gender == "Female" and Disease == "Diabetes": 
+                print(Name + "\t" + Age) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+3. Find a Patients with billing amount > then 1 lakh and display their 
+Name, Age & Medical Condition. 
+Answer:  
+#!usr/bin/env python3 
+import sys 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Name = col[0] 
+        Age = col[1] 
+        Billing_Amount = float(col[6]) 
+        Medication = col[7] 
+        if Billing_Amount >= 100000: 
+                print(Name + Age + Medication) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+4. Display Name, Age, Gender of patient who have blood type b+. 
+Answer: 
+#!usr/bin/env python3 
+import sys 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Name = col[0] 
+        Age = col[1] 
+        Gender = col[2] 
+        Blood_Type = col[3] 
+        if Blood_Type == "B+": 
+                print(Name + Age + Gender) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+5. Count number of female patients whose age is above 60 and has 
+cancer display their name. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+count = 0 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Name = col[0] 
+        Age = int(col[1]) 
+        Gender = col[2] 
+        Disease = col[4] 
+        if Age > 60 and Gender == "Female" and Disease == "Cancer": 
+                print(Name) 
+                count += 1 
+print(count) 
+ 
+ 
+ 
+ 
+6. Find the total billing amount of all patients. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+total = 0 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Billing_Amount = float(col[6]) 
+        total =+ Billing_Amount 
+print("Total Amount =", total) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+7. Find average billing amount. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+total = 0 
+count = 0 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Billing_Amount = float(col[6]) 
+        total += Billing_Amount 
+        count += 1 
+if count > 0: 
+        average = total / count 
+        print("Average =" + str(average)) 
+ 
+ 
+ 
+ 
+ 
+ 
+8. Find the patient with highest billing amount. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+highest = 0 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Billing_Amount = float(col[6]) 
+        if Billing_Amount > highest: 
+                highest = Billing_Amount 
+print("Highest =" + str(highest)) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+9. Find the patient with lowest billing amount. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+lowest = 0 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Billing_Amount = float(col[6]) 
+        if Billing_Amount < lowest: 
+                lowest = Billing_Amount 
+print("Lowest =" + str(lowest)) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+10. Count the patient of each disease. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+Disease_count = {} 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Disease = col[4] 
+        if Disease in Disease_count: 
+                Disease_count[Disease] += 1 
+        else: 
+                Disease_count[Disease] = 1 
+for Disease, count in Disease_count.items(): 
+        print(Disease + "\t" + str(count)) 
+ 
+ 
+ 
+ 
+ 
+ 
+11. Count the patient blood wise. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+blood_group_count = {} 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Blood_Group = col[3] 
+        if Blood_Group in blood_group_count: 
+                blood_group_count[Blood_Group] += 1 
+        else: 
+                blood_group_count[Blood_Group] = 1 
+for blood_group, count in blood_group_count.items(): 
+        print(blood_group + "\t" + str(count)) 
+ 
+ 
+ 
+ 
+ 
+ 
+12. Find the total billing amount disease wise. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+disease_billing = {} 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Disease = col[4] 
+        Billing_Amount = float(col[6]) 
+        if Disease in disease_billing: 
+                disease_billing[Disease] += Billing_Amount 
+        else: 
+                disease_billing[Disease] = Billing_Amount 
+ 
+for disease, amount in disease_billing.items(): 
+        print(disease + "\t" + str(amount)) 
+ 
+ 
+ 
+ 
+Reducer.py file code  
+#!/usr/bin/env python3 
+import sys 
+for line in sys.stdin: 
+        print(line.strip()) 
+ 
+output: 
+Cat healthcare_dataset.csv | python3 mapper.py | python3 reducer.py 
+OR 
+hadoop jar /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming
+3.2.4.jar \ -input /Deep/healthcare_dataset.csv \ -output /output/result1 \ -mapper mapper.py \ 
+-reducer reducer.py \ -file mapper.py \ -file reducer.py 

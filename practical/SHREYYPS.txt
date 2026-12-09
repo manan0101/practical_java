@@ -1,0 +1,365 @@
+pip install pyspark==3.5.6
+Requirement already satisfied: pyspark==3.5.6 in c:\users\victus\
+anaconda3\lib\site-packages (3.5.6)
+Requirement already satisfied: py4j==0.10.9.7 in c:\users\victus\
+anaconda3\lib\site-packages (from pyspark==3.5.6) (0.10.9.7)
+Note: you may need to restart the kernel to use updated packages.
+# Import Everything
+import pyspark
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import col,sum,avg,count,desc,max,min
+import os
+os.environ["JAVA_HOME"] = r"C:\Program Files\Eclipse Adoptium\jdk
+17.0.20.101-hotspot"
+os.environ["PATH"] = os.environ["JAVA_HOME"] + r"\bin;" + 
+os.environ["PATH"]
+print("JAVA_HOME:", os.environ["JAVA_HOME"])
+JAVA_HOME: C:\Program Files\Eclipse Adoptium\jdk-17.0.20.101-hotspot
+# Create Spark Session
+spark = SparkSession.builder.appName("SalesAnalysis").getOrCreate()
+# Import CSV file and create DataFrame
+sales_df = spark.read.csv("sales_data.csv",header=True)
+sales_df.show()
++-------+--------------+----------------+-----------+---------
++------------+----------+
+|sale_id|salesperson_id|salesperson_name|       city|   product|
+sales_amount| sale_date|
++-------+--------------+----------------+-----------+---------
++------------+----------+
+|      1|          S024|     Chirag Zala|Gandhinagar|    Router|       
+4334|2026-07-01|
+|      2|          S005|     Vivek Desai|  Ahmedabad|    Laptop|       
+15651|2026-02-20|
+|      3|          S005|     Vivek Desai|  Ahmedabad|    Mobile|       
+9596|2026-05-08|
+|      4|          S002|       Riya Shah|  Ahmedabad|   Printer|       
+6116|2026-08-05|
+|      5|          S021|     Komal Sheth|     Rajkot|    Mobile|       
+2503|2026-08-15|
+|      6|          S021|     Komal Sheth|     Rajkot|    Laptop|       
+8828|2026-02-17|
+|      7|          S017|     Tushar Rana|   Vadodara|Headphones|       
+5724|2026-04-20|
+|      8|          S017|     Tushar Rana|   Vadodara|    Laptop|       
+3960|2026-07-19|
+|      9|          S002|       Riya Shah|  Ahmedabad|Headphones|       
+10454|2026-03-21|
+|     10|          S008|    Anjali Gupta|      Surat|    Laptop|       
+2555|2026-06-10|
+|     11|          S013|    Nikhil Bhatt|   Vadodara|   Printer|       
+3821|2026-01-30|
+|     12|          S010|    Dipti Parekh|      Surat|    Mobile|       
+5160|2026-05-01|
+|     13|          S019|   Meera Chauhan|     Rajkot|    Laptop|       
+4307|2026-02-11|
+|     14|          S001|      Amit Patel|  Ahmedabad|  Keyboard|       
+17562|2026-05-14|
+|     15|          S019|   Meera Chauhan|     Rajkot|    Tablet|       
+13972|2026-05-16|
+|     16|          S005|     Vivek Desai|  Ahmedabad|   Monitor|       
+19004|2026-08-23|
+|     17|          S003|     Kunal Mehta|  Ahmedabad|    Mobile|       
+4188|2026-02-07|
+|     18|          S011|     Manish Jain|      Surat|   Printer|       
+6492|2026-06-28|
+|     19|          S023|      Divya Soni|Gandhinagar|   Printer|       
+7002|2026-08-13|
+|     20|          S007|      Rohan Modi|      Surat|    Laptop|       
+12956|2026-06-03|
++-------+--------------+----------------+-----------+---------
++------------+----------+
+only showing top 20 rows
+# 1.Display salesperson names and their respective cities.
+result_df= sales_df.select("salesperson_name","city")
+result_df.show()
++----------------+-----------+
+|salesperson_name|       city|
++----------------+-----------+
+|     Chirag Zala|Gandhinagar|
+|     Vivek Desai|  Ahmedabad|
+|     Vivek Desai|  Ahmedabad|
+|       Riya Shah|  Ahmedabad|
+|     Komal Sheth|     Rajkot|
+|     Komal Sheth|     Rajkot|
+|     Tushar Rana|   Vadodara|
+|     Tushar Rana|   Vadodara|
+|       Riya Shah|  Ahmedabad|
+|    Anjali Gupta|      Surat|
+|    Nikhil Bhatt|   Vadodara|
+|    Dipti Parekh|      Surat|
+|   Meera Chauhan|     Rajkot|
+|      Amit Patel|  Ahmedabad|
+|   Meera Chauhan|     Rajkot|
+|     Vivek Desai|  Ahmedabad|
+|     Kunal Mehta|  Ahmedabad|
+|     Manish Jain|      Surat|
+|      Divya Soni|Gandhinagar|
+|      Rohan Modi|      Surat|
++----------------+-----------+
+only showing top 20 rows
+# 2.Display details of salespersons whose sales amount is greater than 
+₹10,000.
+result_df = sales_df.filter(col("sales_amount")>10000)
+result_df.show()
++-------+--------------+----------------+-----------+---------
++------------+----------+
+|sale_id|salesperson_id|salesperson_name|       city|   product|
+sales_amount| sale_date|
++-------+--------------+----------------+-----------+---------
++------------+----------+
+|      2|          S005|     Vivek Desai|  Ahmedabad|    Laptop|       
+15651|2026-02-20|
+|      9|          S002|       Riya Shah|  Ahmedabad|Headphones|       
+10454|2026-03-21|
+|     14|          S001|      Amit Patel|  Ahmedabad|  Keyboard|       
+17562|2026-05-14|
+|     15|          S019|   Meera Chauhan|     Rajkot|    Tablet|       
+13972|2026-05-16|
+|     16|          S005|     Vivek Desai|  Ahmedabad|   Monitor|       
+19004|2026-08-23|
+|     20|          S007|      Rohan Modi|      Surat|    Laptop|       
+12956|2026-06-03|
+|     23|          S022|     Parth Raval|Gandhinagar|    Laptop|       
+11280|2026-02-17|
+|     25|          S009|      Harsh Vora|      Surat|    Router|       
+15239|2026-01-05|
+|     27|          S005|     Vivek Desai|  Ahmedabad|   Printer|       
+12052|2026-01-22|
+|     31|          S013|    Nikhil Bhatt|   Vadodara|   Printer|       
+13975|2026-02-25|
+|     35|          S003|     Kunal Mehta|  Ahmedabad|  Keyboard|       
+19133|2026-01-15|
+|     36|          S011|     Manish Jain|      Surat|   Monitor|       
+10925|2026-01-20|
+|     37|          S011|     Manish Jain|      Surat|  Keyboard|       
+12774|2026-08-12|
+|     38|          S015|     Jay Solanki|   Vadodara|    Tablet|       
+11379|2026-05-11|
+|     41|          S014|      Kavya Nair|   Vadodara|    Router|       
+13067|2026-06-17|
+|     42|          S014|      Kavya Nair|   Vadodara|   Printer|       
+12844|2026-04-09|
+|     43|          S003|     Kunal Mehta|  Ahmedabad|   Printer|       
+14211|2026-06-04|
+|     44|          S022|     Parth Raval|Gandhinagar|   Monitor|       
+11977|2026-04-18|
+|     45|          S015|     Jay Solanki|   Vadodara|  Keyboard|       
+17939|2026-08-27|
+|     47|          S004|      Neha Joshi|  Ahmedabad|  Keyboard|       
+16445|2026-02-17|
++-------+--------------+----------------+-----------+---------
++------------+----------+
+only showing top 20 rows
+# 3. Display names of salespersons belonging to Ahmedabad.
+result_df = 
+sales_df.filter(col("city")=="Ahmedabad").select("salesperson_name")
+result_df.show()
++----------------+
+|salesperson_name|
++----------------+
+|     Vivek Desai|
+|     Vivek Desai|
+|       Riya Shah|
+|       Riya Shah|
+|      Amit Patel|
+|     Vivek Desai|
+|     Kunal Mehta|
+|     Vivek Desai|
+|      Neha Joshi|
+|      Neha Joshi|
+|   Pooja Trivedi|
+|     Kunal Mehta|
+|     Vivek Desai|
+|      Neha Joshi|
+|     Kunal Mehta|
+|     Vivek Desai|
+|      Neha Joshi|
+|      Amit Patel|
+|      Amit Patel|
+|       Riya Shah|
++----------------+
+only showing top 20 rows
+# 4. Display names of salespersons whose total sales are greater than 
+₹50,000.
+result_df= 
+sales_df.groupby("salesperson_id","salesperson_name").agg(sum("sales_a
+mount").alias("total_sales")).filter(col("total_sales")>50000)
+result_df.show()
++--------------+----------------+-----------+
+|salesperson_id|salesperson_name|total_sales|
++--------------+----------------+-----------+
+|          S015|     Jay Solanki|    71970.0|
+|          S022|     Parth Raval|    68649.0|
+|          S014|      Kavya Nair|    79877.0|
+|          S023|      Divya Soni|    78687.0|
+|          S020|     Bhavin Dave|    87637.0|
+|          S021|     Komal Sheth|    60437.0|
+|          S003|     Kunal Mehta|    80890.0|
+|          S018|    Yash Thakkar|    90305.0|
+|          S002|       Riya Shah|    56301.0|
+|          S013|    Nikhil Bhatt|    68290.0|
+|          S005|     Vivek Desai|    82170.0|
+|          S019|   Meera Chauhan|    60825.0|
+|          S012|   Sneha Kapadia|    51535.0|
+|          S009|      Harsh Vora|   101634.0|
+|          S008|    Anjali Gupta|    79500.0|
+|          S004|      Neha Joshi|    55098.0|
+|          S011|     Manish Jain|    91083.0|
+|          S010|    Dipti Parekh|    54200.0|
+|          S025|      Hetal Amin|    56605.0|
+|          S001|      Amit Patel|    94176.0|
++--------------+----------------+-----------+
+only showing top 20 rows
+# 5. Display the salesperson who generated the highest sales in Surat.
+result_df = 
+sales_df.filter(col("city")=="Surat").orderBy(desc("sales_amount")).se
+lect("salesperson_name","sales_amount").limit(1)
+result_df.show()
++----------------+------------+
+|salesperson_name|sales_amount|
++----------------+------------+
+|      Harsh Vora|        9797|
++----------------+------------+
+# 6. Display names of salespersons from Ahmedabad whose individual 
+sales amount is greater than ₹5,000.
+result_df = sales_df.filter((col("city")=="Ahmedabad") & 
+(col("sales_amount") > 5000)).select("salesperson_name")
+result_df.show()
++----------------+
+|salesperson_name|
++----------------+
+|     Vivek Desai|
+|     Vivek Desai|
+|       Riya Shah|
+|       Riya Shah|
+|      Amit Patel|
+|     Vivek Desai|
+|     Vivek Desai|
+|     Kunal Mehta|
+|     Kunal Mehta|
+|      Neha Joshi|
+|      Amit Patel|
+|      Amit Patel|
+|       Riya Shah|
+|      Amit Patel|
+|     Vivek Desai|
+|     Kunal Mehta|
+|      Amit Patel|
+|     Kunal Mehta|
+|   Pooja Trivedi|
+|   Pooja Trivedi|
++----------------+
+only showing top 20 rows
+# 7. Calculate total sales for each city.
+result_df = 
+sales_df.groupBy("city").agg(sum("sales_amount").alias("total_sales"))
+result_df.show()
++-----------+-----------+
+|       city|total_sales|
++-----------+-----------+
+|   Vadodara|   317488.0|
+|  Ahmedabad|   415044.0|
+|Gandhinagar|   287935.0|
+|      Surat|   469774.0|
+|     Rajkot|   299204.0|
++-----------+-----------+
+# 8. Count the number of salespersons in each city.
+result_df = 
+sales_df.groupBy("city").agg(count("salesperson_id").alias("total_sale
+spersons"))
+result_df.show()
++-----------+------------------+
+|       city|total_salespersons|
++-----------+------------------+
+|   Vadodara|                36|
+|  Ahmedabad|                51|
+|Gandhinagar|                33|
+|      Surat|                48|
+|     Rajkot|                32|
++-----------+------------------+
+# 9. Calculate total sales generated by each salesperson.
+result_df = 
+sales_df.groupBy("salesperson_id","salesperson_name").agg(sum("sales_a
+mount").alias("total_sales"))
+result_df.show()
++--------------+----------------+-----------+
+|salesperson_id|salesperson_name|total_sales|
++--------------+----------------+-----------+
+|          S015|     Jay Solanki|    71970.0|
+|          S022|     Parth Raval|    68649.0|
+|          S014|      Kavya Nair|    79877.0|
+|          S023|      Divya Soni|    78687.0|
+|          S020|     Bhavin Dave|    87637.0|
+|          S021|     Komal Sheth|    60437.0|
+|          S003|     Kunal Mehta|    80890.0|
+|          S018|    Yash Thakkar|    90305.0|
+|          S002|       Riya Shah|    56301.0|
+|          S017|     Tushar Rana|    48432.0|
+|          S006|   Pooja Trivedi|    46409.0|
+|          S013|    Nikhil Bhatt|    68290.0|
+|          S005|     Vivek Desai|    82170.0|
+|          S019|   Meera Chauhan|    60825.0|
+|          S012|   Sneha Kapadia|    51535.0|
+|          S009|      Harsh Vora|   101634.0|
+|          S008|    Anjali Gupta|    79500.0|
+|          S016|     Isha Pandya|    48919.0|
+|          S004|      Neha Joshi|    55098.0|
+|          S011|     Manish Jain|    91083.0|
++--------------+----------------+-----------+
+only showing top 20 rows
+# 10. Calculate average sales amount for each city.
+result_df = 
+sales_df.groupBy("city").agg(avg("sales_amount").alias("average_sales"
+))
+result_df.show()
++-----------+-----------------+
+|       city|    average_sales|
++-----------+-----------------+
+|   Vadodara|8819.111111111111|
+|  Ahmedabad|8138.117647058823|
+|Gandhinagar| 8725.30303030303|
+|      Surat|9786.958333333334|
+|     Rajkot|         9350.125|
++-----------+-----------------+
+# 9. Calculate total sales generated by each salesperson.
+result_df = 
+sales_df.groupby("salesperson_id","salesperson_name").agg(sum("sales_a
+mount").alias("Total Amount"))
+result_df.show()
++--------------+----------------+------------+
+|salesperson_id|salesperson_name|Total Amount|
++--------------+----------------+------------+
+|          S015|     Jay Solanki|     71970.0|
+|          S022|     Parth Raval|     68649.0|
+|          S014|      Kavya Nair|     79877.0|
+|          S023|      Divya Soni|     78687.0|
+|          S020|     Bhavin Dave|     87637.0|
+|          S021|     Komal Sheth|     60437.0|
+|          S003|     Kunal Mehta|     80890.0|
+|          S018|    Yash Thakkar|     90305.0|
+|          S002|       Riya Shah|     56301.0|
+|          S017|     Tushar Rana|     48432.0|
+|          S006|   Pooja Trivedi|     46409.0|
+|          S013|    Nikhil Bhatt|     68290.0|
+|          S005|     Vivek Desai|     82170.0|
+|          S019|   Meera Chauhan|     60825.0|
+|          S012|   Sneha Kapadia|     51535.0|
+|          S009|      Harsh Vora|    101634.0|
+|          S008|    Anjali Gupta|     79500.0|
+|          S016|     Isha Pandya|     48919.0|
+|          S004|      Neha Joshi|     55098.0|
+|          S011|     Manish Jain|     91083.0|
++--------------+----------------+------------+
+only showing top 20 rows
+# 10. Calculate average sales amount for each city.
+result_df = sales_df.groupby("city").agg(avg("sales_amount"))
+result_df.show()
++-----------+-----------------+
+|       city|avg(sales_amount)|
++-----------+-----------------+
+|   Vadodara|8819.111111111111|
+|  Ahmedabad|8138.117647058823|
+|Gandhinagar| 8725.30303030303|
+|      Surat|9786.958333333334|
+|     Rajkot|         9350.125|
++-----------+-----------------+

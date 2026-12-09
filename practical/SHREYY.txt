@@ -1,0 +1,1238 @@
+pip install pyspark==3.5.6
+Requirement already satisfied: pyspark==3.5.6 in c:\users\victus\
+anaconda3\lib\site-packages (3.5.6)
+Requirement already satisfied: py4j==0.10.9.7 in c:\users\victus\
+anaconda3\lib\site-packages (from pyspark==3.5.6) (0.10.9.7)
+Note: you may need to restart the kernel to use updated packages.
+# Import Everything
+import pyspark
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import col,sum,avg,count,desc,max,min
+import os
+os.environ["JAVA_HOME"] = r"C:\Program Files\Eclipse Adoptium\jdk
+17.0.20.101-hotspot"
+os.environ["PATH"] = os.environ["JAVA_HOME"] + r"\bin;" + 
+os.environ["PATH"]
+print("JAVA_HOME:", os.environ["JAVA_HOME"])
+JAVA_HOME: C:\Program Files\Eclipse Adoptium\jdk-17.0.20.101-hotspot
+# Create Spark Session
+spark = SparkSession.builder.appName("SalesAnalysis").getOrCreate()
+# Import CSV file and create DataFrame
+sales_df = spark.read.csv("sales_data.csv",header=True)
+sales_df.show()
++-------+--------------+----------------+-----------+---------
++------------+----------+
+|sale_id|salesperson_id|salesperson_name|       city|   product|
+sales_amount| sale_date|
++-------+--------------+----------------+-----------+---------
++------------+----------+
+|      1|          S024|     Chirag Zala|Gandhinagar|    Router|       
+4334|2026-07-01|
+|      2|          S005|     Vivek Desai|  Ahmedabad|    Laptop|       
+15651|2026-02-20|
+|      3|          S005|     Vivek Desai|  Ahmedabad|    Mobile|       
+9596|2026-05-08|
+|      4|          S002|       Riya Shah|  Ahmedabad|   Printer|       
+6116|2026-08-05|
+|      5|          S021|     Komal Sheth|     Rajkot|    Mobile|       
+2503|2026-08-15|
+|      6|          S021|     Komal Sheth|     Rajkot|    Laptop|       
+8828|2026-02-17|
+|      7|          S017|     Tushar Rana|   Vadodara|Headphones|       
+5724|2026-04-20|
+|      8|          S017|     Tushar Rana|   Vadodara|    Laptop|       
+3960|2026-07-19|
+|      9|          S002|       Riya Shah|  Ahmedabad|Headphones|       
+10454|2026-03-21|
+|     10|          S008|    Anjali Gupta|      Surat|    Laptop|       
+2555|2026-06-10|
+|     11|          S013|    Nikhil Bhatt|   Vadodara|   Printer|       
+3821|2026-01-30|
+|     12|          S010|    Dipti Parekh|      Surat|    Mobile|       
+5160|2026-05-01|
+|     13|          S019|   Meera Chauhan|     Rajkot|    Laptop|       
+4307|2026-02-11|
+|     14|          S001|      Amit Patel|  Ahmedabad|  Keyboard|       
+17562|2026-05-14|
+|     15|          S019|   Meera Chauhan|     Rajkot|    Tablet|       
+13972|2026-05-16|
+|     16|          S005|     Vivek Desai|  Ahmedabad|   Monitor|       
+19004|2026-08-23|
+|     17|          S003|     Kunal Mehta|  Ahmedabad|    Mobile|       
+4188|2026-02-07|
+|     18|          S011|     Manish Jain|      Surat|   Printer|       
+6492|2026-06-28|
+|     19|          S023|      Divya Soni|Gandhinagar|   Printer|       
+7002|2026-08-13|
+|     20|          S007|      Rohan Modi|      Surat|    Laptop|       
+12956|2026-06-03|
++-------+--------------+----------------+-----------+---------
++------------+----------+
+only showing top 20 rows
+# 1.Display salesperson names and their respective cities.
+result_df= sales_df.select("salesperson_name","city")
+result_df.show()
++----------------+-----------+
+|salesperson_name|       city|
++----------------+-----------+
+|     Chirag Zala|Gandhinagar|
+|     Vivek Desai|  Ahmedabad|
+|     Vivek Desai|  Ahmedabad|
+|       Riya Shah|  Ahmedabad|
+|     Komal Sheth|     Rajkot|
+|     Komal Sheth|     Rajkot|
+|     Tushar Rana|   Vadodara|
+|     Tushar Rana|   Vadodara|
+|       Riya Shah|  Ahmedabad|
+|    Anjali Gupta|      Surat|
+|    Nikhil Bhatt|   Vadodara|
+|    Dipti Parekh|      Surat|
+|   Meera Chauhan|     Rajkot|
+|      Amit Patel|  Ahmedabad|
+|   Meera Chauhan|     Rajkot|
+|     Vivek Desai|  Ahmedabad|
+|     Kunal Mehta|  Ahmedabad|
+|     Manish Jain|      Surat|
+|      Divya Soni|Gandhinagar|
+|      Rohan Modi|      Surat|
++----------------+-----------+
+only showing top 20 rows
+# 2.Display details of salespersons whose sales amount is greater than 
+₹10,000.
+result_df = sales_df.filter(col("sales_amount")>10000)
+result_df.show()
++-------+--------------+----------------+-----------+---------
++------------+----------+
+|sale_id|salesperson_id|salesperson_name|       city|   product|
+sales_amount| sale_date|
++-------+--------------+----------------+-----------+---------
++------------+----------+
+|      2|          S005|     Vivek Desai|  Ahmedabad|    Laptop|       
+15651|2026-02-20|
+|      9|          S002|       Riya Shah|  Ahmedabad|Headphones|       
+10454|2026-03-21|
+|     14|          S001|      Amit Patel|  Ahmedabad|  Keyboard|       
+17562|2026-05-14|
+|     15|          S019|   Meera Chauhan|     Rajkot|    Tablet|       
+13972|2026-05-16|
+|     16|          S005|     Vivek Desai|  Ahmedabad|   Monitor|       
+19004|2026-08-23|
+|     20|          S007|      Rohan Modi|      Surat|    Laptop|       
+12956|2026-06-03|
+|     23|          S022|     Parth Raval|Gandhinagar|    Laptop|       
+11280|2026-02-17|
+|     25|          S009|      Harsh Vora|      Surat|    Router|       
+15239|2026-01-05|
+|     27|          S005|     Vivek Desai|  Ahmedabad|   Printer|       
+12052|2026-01-22|
+|     31|          S013|    Nikhil Bhatt|   Vadodara|   Printer|       
+13975|2026-02-25|
+|     35|          S003|     Kunal Mehta|  Ahmedabad|  Keyboard|       
+19133|2026-01-15|
+|     36|          S011|     Manish Jain|      Surat|   Monitor|       
+10925|2026-01-20|
+|     37|          S011|     Manish Jain|      Surat|  Keyboard|       
+12774|2026-08-12|
+|     38|          S015|     Jay Solanki|   Vadodara|    Tablet|       
+11379|2026-05-11|
+|     41|          S014|      Kavya Nair|   Vadodara|    Router|       
+13067|2026-06-17|
+|     42|          S014|      Kavya Nair|   Vadodara|   Printer|       
+12844|2026-04-09|
+|     43|          S003|     Kunal Mehta|  Ahmedabad|   Printer|       
+14211|2026-06-04|
+|     44|          S022|     Parth Raval|Gandhinagar|   Monitor|       
+11977|2026-04-18|
+|     45|          S015|     Jay Solanki|   Vadodara|  Keyboard|       
+17939|2026-08-27|
+|     47|          S004|      Neha Joshi|  Ahmedabad|  Keyboard|       
+16445|2026-02-17|
++-------+--------------+----------------+-----------+---------
++------------+----------+
+only showing top 20 rows
+# 3. Display names of salespersons belonging to Ahmedabad.
+result_df = 
+sales_df.filter(col("city")=="Ahmedabad").select("salesperson_name")
+result_df.show()
++----------------+
+|salesperson_name|
++----------------+
+|     Vivek Desai|
+|     Vivek Desai|
+|       Riya Shah|
+|       Riya Shah|
+|      Amit Patel|
+|     Vivek Desai|
+|     Kunal Mehta|
+|     Vivek Desai|
+|      Neha Joshi|
+|      Neha Joshi|
+|   Pooja Trivedi|
+|     Kunal Mehta|
+|     Vivek Desai|
+|      Neha Joshi|
+|     Kunal Mehta|
+|     Vivek Desai|
+|      Neha Joshi|
+|      Amit Patel|
+|      Amit Patel|
+|       Riya Shah|
++----------------+
+only showing top 20 rows
+# 4. Display names of salespersons whose total sales are greater than 
+₹50,000.
+result_df= 
+sales_df.groupby("salesperson_id","salesperson_name").agg(sum("sales_a
+mount").alias("total_sales")).filter(col("total_sales")>50000)
+result_df.show()
++--------------+----------------+-----------+
+|salesperson_id|salesperson_name|total_sales|
++--------------+----------------+-----------+
+|          S015|     Jay Solanki|    71970.0|
+|          S022|     Parth Raval|    68649.0|
+|          S014|      Kavya Nair|    79877.0|
+|          S023|      Divya Soni|    78687.0|
+|          S020|     Bhavin Dave|    87637.0|
+|          S021|     Komal Sheth|    60437.0|
+|          S003|     Kunal Mehta|    80890.0|
+|          S018|    Yash Thakkar|    90305.0|
+|          S002|       Riya Shah|    56301.0|
+|          S013|    Nikhil Bhatt|    68290.0|
+|          S005|     Vivek Desai|    82170.0|
+|          S019|   Meera Chauhan|    60825.0|
+|          S012|   Sneha Kapadia|    51535.0|
+|          S009|      Harsh Vora|   101634.0|
+|          S008|    Anjali Gupta|    79500.0|
+|          S004|      Neha Joshi|    55098.0|
+|          S011|     Manish Jain|    91083.0|
+|          S010|    Dipti Parekh|    54200.0|
+|          S025|      Hetal Amin|    56605.0|
+|          S001|      Amit Patel|    94176.0|
++--------------+----------------+-----------+
+only showing top 20 rows
+# 5. Display the salesperson who generated the highest sales in Surat.
+result_df = 
+sales_df.filter(col("city")=="Surat").orderBy(desc("sales_amount")).se
+lect("salesperson_name","sales_amount").limit(1)
+result_df.show()
++----------------+------------+
+|salesperson_name|sales_amount|
++----------------+------------+
+|      Harsh Vora|        9797|
++----------------+------------+
+# 6. Display names of salespersons from Ahmedabad whose individual 
+sales amount is greater than ₹5,000.
+result_df = sales_df.filter((col("city")=="Ahmedabad") & 
+(col("sales_amount") > 5000)).select("salesperson_name")
+result_df.show()
++----------------+
+|salesperson_name|
++----------------+
+|     Vivek Desai|
+|     Vivek Desai|
+|       Riya Shah|
+|       Riya Shah|
+|      Amit Patel|
+|     Vivek Desai|
+|     Vivek Desai|
+|     Kunal Mehta|
+|     Kunal Mehta|
+|      Neha Joshi|
+|      Amit Patel|
+|      Amit Patel|
+|       Riya Shah|
+|      Amit Patel|
+|     Vivek Desai|
+|     Kunal Mehta|
+|      Amit Patel|
+|     Kunal Mehta|
+|   Pooja Trivedi|
+|   Pooja Trivedi|
++----------------+
+only showing top 20 rows
+# 7. Calculate total sales for each city.
+result_df = 
+sales_df.groupBy("city").agg(sum("sales_amount").alias("total_sales"))
+result_df.show()
++-----------+-----------+
+|       city|total_sales|
++-----------+-----------+
+|   Vadodara|   317488.0|
+|  Ahmedabad|   415044.0|
+|Gandhinagar|   287935.0|
+|      Surat|   469774.0|
+|     Rajkot|   299204.0|
++-----------+-----------+
+# 8. Count the number of salespersons in each city.
+result_df = 
+sales_df.groupBy("city").agg(count("salesperson_id").alias("total_sale
+spersons"))
+result_df.show()
++-----------+------------------+
+|       city|total_salespersons|
++-----------+------------------+
+|   Vadodara|                36|
+|  Ahmedabad|                51|
+|Gandhinagar|                33|
+|      Surat|                48|
+|     Rajkot|                32|
++-----------+------------------+
+# 9. Calculate total sales generated by each salesperson.
+result_df = 
+sales_df.groupBy("salesperson_id","salesperson_name").agg(sum("sales_a
+mount").alias("total_sales"))
+result_df.show()
++--------------+----------------+-----------+
+|salesperson_id|salesperson_name|total_sales|
++--------------+----------------+-----------+
+|          S015|     Jay Solanki|    71970.0|
+|          S022|     Parth Raval|    68649.0|
+|          S014|      Kavya Nair|    79877.0|
+|          S023|      Divya Soni|    78687.0|
+|          S020|     Bhavin Dave|    87637.0|
+|          S021|     Komal Sheth|    60437.0|
+|          S003|     Kunal Mehta|    80890.0|
+|          S018|    Yash Thakkar|    90305.0|
+|          S002|       Riya Shah|    56301.0|
+|          S017|     Tushar Rana|    48432.0|
+|          S006|   Pooja Trivedi|    46409.0|
+|          S013|    Nikhil Bhatt|    68290.0|
+|          S005|     Vivek Desai|    82170.0|
+|          S019|   Meera Chauhan|    60825.0|
+|          S012|   Sneha Kapadia|    51535.0|
+|          S009|      Harsh Vora|   101634.0|
+|          S008|    Anjali Gupta|    79500.0|
+|          S016|     Isha Pandya|    48919.0|
+|          S004|      Neha Joshi|    55098.0|
+|          S011|     Manish Jain|    91083.0|
++--------------+----------------+-----------+
+only showing top 20 rows
+# 10. Calculate average sales amount for each city.
+result_df = 
+sales_df.groupBy("city").agg(avg("sales_amount").alias("average_sales"
+))
+result_df.show()
++-----------+-----------------+
+|       city|    average_sales|
++-----------+-----------------+
+|   Vadodara|8819.111111111111|
+|  Ahmedabad|8138.117647058823|
+|Gandhinagar| 8725.30303030303|
+|      Surat|9786.958333333334|
+|     Rajkot|         9350.125|
++-----------+-----------------+
+# 9. Calculate total sales generated by each salesperson.
+result_df = 
+sales_df.groupby("salesperson_id","salesperson_name").agg(sum("sales_a
+mount").alias("Total Amount"))
+result_df.show()
++--------------+----------------+------------+
+|salesperson_id|salesperson_name|Total Amount|
++--------------+----------------+------------+
+|          S015|     Jay Solanki|     71970.0|
+|          S022|     Parth Raval|     68649.0|
+|          S014|      Kavya Nair|     79877.0|
+|          S023|      Divya Soni|     78687.0|
+|          S020|     Bhavin Dave|     87637.0|
+|          S021|     Komal Sheth|     60437.0|
+|          S003|     Kunal Mehta|     80890.0|
+|          S018|    Yash Thakkar|     90305.0|
+|          S002|       Riya Shah|     56301.0|
+|          S017|     Tushar Rana|     48432.0|
+|          S006|   Pooja Trivedi|     46409.0|
+|          S013|    Nikhil Bhatt|     68290.0|
+|          S005|     Vivek Desai|     82170.0|
+|          S019|   Meera Chauhan|     60825.0|
+|          S012|   Sneha Kapadia|     51535.0|
+|          S009|      Harsh Vora|    101634.0|
+|          S008|    Anjali Gupta|     79500.0|
+|          S016|     Isha Pandya|     48919.0|
+|          S004|      Neha Joshi|     55098.0|
+|          S011|     Manish Jain|     91083.0|
++--------------+----------------+------------+
+only showing top 20 rows
+# 10. Calculate average sales amount for each city.
+result_df = sales_df.groupby("city").agg(avg("sales_amount"))
+result_df.show()
++-----------+-----------------+
+|       city|avg(sales_amount)|
++-----------+-----------------+
+|   Vadodara|8819.111111111111|
+|  Ahmedabad|8138.117647058823|
+|Gandhinagar| 8725.30303030303|
+|      Surat|9786.958333333334|
+|     Rajkot|         9350.125|
++-----------+-----------------+
+
+===========================================================================================
+ML
+=========
+In [1]:
+import findspark
+In [2]:
+# 1. Import libraries and create Spark session
+findspark.init()
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import *
+from pyspark.sql.types import IntegerType, DoubleType
+from pyspark.ml.feature import VectorAssembler
+from pyspark.ml.classification import (
+LogisticRegression,
+DecisionTreeClassifier,
+RandomForestClassifier,
+GBTClassifier
+)
+from pyspark.ml.evaluation import (
+MulticlassClassificationEvaluator,
+BinaryClassificationEvaluator
+)
+spark = SparkSession.builder.appName("Diabites").getOrCreate()
+In [3]: # 2. Load CSV file
+df = spark.read.csv("/Users/sangh/Desktop/diabetes.csv").na.fill("0")
+df.show()
++-----------+-------+-------------+-------------+-------+----+--------------------+---+-------+
+|        _c0|    _c1|          _c2|          _c3|    _c4| _c5|
+_c6|_c7|    _c8|
++-----------+-------+-------------+-------------+-------+----+--------------------+---+-------+
+|Pregnancies|Glucose|BloodPressure|SkinThickness|Insulin|
+BMI|DiabetesPedigreeF--.|Age|Outcome|
+|          6|    148|           72|           35|      0|33.6|
+0.627| 50|      1|
+|          1|     85|           66|           29|      ?|26.6|
+0.351| 31|      0|
+|          8|    183|           64|            0|      0|23.3|
+0.672| 32|      1|
+|          1|     89|           66|           23|     94|28.1|
+0.167| 21|      0|
+|          1|     89|           66|           23|     94|28.1|
+0.167| 21|      0|
+|          1|     89|           66|           23|     94|28.1|
+0.167| 21|      0|
+|          0|    137|           40|           35|    168|43.1|
+2.288| 33|      1|
+|          5|    116|           74|            0|      ?|25.6|
+0.201| 30|      0|
+|          3|     78|           50|           32|     88|  31|
+0.248| 26|      1|
+|         10|    115|            0|            0|      0|35.3|
+0.134| 29|      0|
+|          2|    197|           70|           45|    543|30.5|
+0.158| 53|      1|
+|          8|    125|           96|            0|      0|   0|
+0.232| 54|      1|
+|          4|    110|           92|            0|      0|37.6|
+0.191| 30|      0|
+|         10|    168|           74|            0|      0|  38|
+0.537| 34|      1|
+|         10|    139|           80|            0|      0|27.1|
+1.441| 57|      0|
+|          1|    189|           60|           23|    846|30.1|
+0.398| 59|      1|
+|          5|    166|           72|           19|    175|25.8|
+0.587| 51|      1|
+|          7|    100|            0|            0|      0|  30|
+0.484| 32|      1|
+|          0|    118|           84|           47|    230|45.8|
+0.551| 31|      1|
++-----------+-------+-------------+-------------+-------+----+--------------------+---+-------+
+only showing top 20 rows
+In [4]:
+In [5]:
+# 3. Remove duplicate records
+print("original data:", df.count())
+df = df.dropDuplicates()
+print("cleaned data:", df.count())
+original data: 771
+cleaned data: 769
+# 4. Clean the data
+# _c4 = isulin
+# _c3 = SkinThickness
+# _c2 = BloodPressure
+from pyspark.sql.functions import col, when
+df = df.withColumn("_c4", when(col("_c4") -= "?","0").otherwise(col("_c4")))
+df = df.withColumn("_c2", when(col("_c2") -= 
+"0","30").otherwise(col("_c2")))
+df = df.withColumn("_c3", when(col("_c3") -= 
+"0","50").otherwise(col("_c3")))
+df.show()
++---+---+---+---+---+----+-----+---+---+
+|_c0|_c1|_c2|_c3|_c4| _c5|  _c6|_c7|_c8|
++---+---+---+---+---+----+-----+---+---+
+|  8|196| 76| 29|280|37.5|0.605| 57|  1|
+|  1|180| 30| 50|  0|43.3|0.282| 41|  1|
+|  0|107| 60| 25|  0|26.4|0.133| 23|  0|
+|  3|122| 78| 50|  0|  23|0.254| 40|  0|
+|  4|137| 84| 50|  0|31.2|0.252| 30|  0|
+|  3|173| 78| 39|185|33.8| 0.97| 31|  1|
+|  4|123| 62| 50|  0|  32|0.226| 35|  1|
+|  3| 96| 56| 34|115|24.7|0.944| 39|  0|
+|  2| 84| 50| 23| 76|30.4|0.968| 21|  0|
+| 13|126| 90| 50|  0|43.4|0.583| 42|  1|
+| 10|122| 68| 50|  0|31.2|0.258| 41|  0|
+|  3| 81| 86| 16| 66|27.5|0.306| 22|  0|
+|  9|171|110| 24|240|45.4|0.721| 54|  1|
+|  0|124| 70| 20|  0|27.4|0.254| 36|  1|
+|  3|113| 44| 13|  0|22.4| 0.14| 22|  0|
+|  1|153| 82| 42|485|40.6|0.687| 23|  0|
+|  5|130| 82| 50|  0|39.1|0.956| 37|  1|
+| 12|151| 70| 40|271|41.8|0.742| 38|  1|
+|  9|165| 88| 50|  0|30.4|0.302| 49|  1|
+|  8|194| 80| 50|  0|26.1|0.551| 67|  0|
++---+---+---+---+---+----+-----+---+---+
+only showing top 20 rows
+In [6]:
+# 5. Convert columns into numeric data types
+# Pregnancies|Glucose|BloodPressure|SkinThickness|Insulin|
+BMI|DiabetesPedigreeF...|Age|Outcome
+integer_col = [
+"_c0",
+"_c1",
+"_c2",
+"_c3",
+"_c4",
+"_c7",
+"_c8"
+]
+for col_name in integer_col:
+df = df.withColumn(col_name, col(col_name).cast(IntegerType()))
+df = df.withColumn("_c5", col("_c5").cast(DoubleType()))
+df = df.withColumn("_c6", col("_c6").cast(DoubleType()))
+df.printSchema()
+root
+|-- _c0: integer (nullable = true)
+|-- _c1: integer (nullable = true)
+|-- _c2: integer (nullable = true)
+|-- _c3: integer (nullable = true)
+|-- _c4: integer (nullable = true)
+|-- _c5: double (nullable = true)
+|-- _c6: double (nullable = true)
+|-- _c7: integer (nullable = true)
+|-- _c8: integer (nullable = true)
+In [7]:
+# 6. Replace zero insulin values with the mean
+# insulin averafe
+mean_insulin = df.agg(avg("_c4")).first()[0]
+df = df.withColumn("_c4",when(col("_c4") -= 0,
+mean_insulin).otherwise(col("_c4")))
+df.show()
++---+---+---+---+-----------------+----+-----+---+---+
+|_c0|_c1|_c2|_c3|              
+_c4| _c5|  _c6|_c7|_c8|
++---+---+---+---+-----------------+----+-----+---+---+
+|  8|196| 76| 29|            
+280.0|37.5|0.605| 57|  1|
+|  1|180| 30| 50|79.79947916666667|43.3|0.282| 41|  1|
+|  0|107| 60| 25|79.79947916666667|26.4|0.133| 23|  0|
+|  3|122| 78| 50|79.79947916666667|23.0|0.254| 40|  0|
+|  4|137| 84| 50|79.79947916666667|31.2|0.252| 30|  0|
+|  3|173| 78| 39|            
+185.0|33.8| 0.97| 31|  1|
+|  4|123| 62| 50|79.79947916666667|32.0|0.226| 35|  1|
+|  3| 96| 56| 34|            
+115.0|24.7|0.944| 39|  0|
+|  2| 84| 50| 23|             
+76.0|30.4|0.968| 21|  0|
+| 13|126| 90| 50|79.79947916666667|43.4|0.583| 42|  1|
+| 10|122| 68| 50|79.79947916666667|31.2|0.258| 41|  0|
+|  3| 81| 86| 16|             
+66.0|27.5|0.306| 22|  0|
+|  9|171|110| 24|            
+240.0|45.4|0.721| 54|  1|
+|  0|124| 70| 20|79.79947916666667|27.4|0.254| 36|  1|
+|  3|113| 44| 13|79.79947916666667|22.4| 0.14| 22|  0|
+|  1|153| 82| 42|            
+485.0|40.6|0.687| 23|  0|
+|  5|130| 82| 50|79.79947916666667|39.1|0.956| 37|  1|
+| 12|151| 70| 40|            
+271.0|41.8|0.742| 38|  1|
+|  9|165| 88| 50|79.79947916666667|30.4|0.302| 49|  1|
+|  8|194| 80| 50|79.79947916666667|26.1|0.551| 67|  0|
++---+---+---+---+-----------------+----+-----+---+---+
+only showing top 20 rows
+In [8]:
+# 7. Apply aggregate functions
+# df.select(max("Glucose")).show()
+df.select(max("_c1")).show()
+df.select(min("_c1")).show()
+df.select(avg("_c1")).show()
+df.select(mean("_c1")).show()
+df.select(stddev("_c1")).show()
+df.select(variance("_c1")).show()
+df.select(first("_c1")).show()
+df.select(last("_c1")).show()
+df.select(count("_c1")).show()
+df.select(countDistinct("_c1")).show()
+df.select(sum("_c1")).show()
+df.select(sumDistinct("_c1")).show()
++--------+
+|max(_c1)|
++--------+
+|     
+199|
++--------+
++--------+
+|min(_c1)|
++--------+
+|       
+0|
++--------+
+|    
++------------+
+avg(_c1)|
++------------+
+|120.89453125|
++------------+
+|    
++------------+
+avg(_c1)|
++------------+
+|120.89453125|
++------------+
+|      
++-----------------+
+stddev(_c1)|
++-----------------+
+|31.97261819513622|
++-----------------+
+|     
++------------------+
+var_samp(_c1)|
++------------------+
+|1022.2483142519557|
++------------------+
++----------+
+|first(_c1)|
+|      
++----------+
+NULL|
++----------+
++---------+
+|last(_c1)|
++---------+
+|       
+93|
++---------+
++----------+
+|count(_c1)|
++----------+
+|       
+768|
++----------+
++-------------------+
+|count(DISTINCT _c1)|
++-------------------+
+|                
+136|
++-------------------+
++--------+
+|sum(_c1)|
++--------+
+|   92847|
++--------+
+C:\Users\sangh\anaconda3\envs\pyspark311\Lib\site
+packages\pyspark\sql\functions.py:988: FutureWarning: Deprecated in 3.2, use
+sum_distinct instead.
+warnings.warn("Deprecated in 3.2, use sum_distinct instead.",
+FutureWarning)
++-----------------+
+|sum(DISTINCT _c1)|
++-----------------+
+|            
+17518|
++-----------------+
+In [9]:
+# 8. Filter records by age
+df.filter(col("_c7") > 50).show()
++---+---+---+---+-----------------+----+-----+---+---+
+|_c0|_c1|_c2|_c3|              
+_c4| _c5|  _c6|_c7|_c8|
++---+---+---+---+-----------------+----+-----+---+---+
+|  8|196| 76| 29|            
+280.0|37.5|0.605| 57|  1|
+|  9|171|110| 24|            
+240.0|45.4|0.721| 54|  1|
+|  8|194| 80| 50|79.79947916666667|26.1|0.551| 67|  0|
+| 10| 90| 85| 32|79.79947916666667|34.9|0.825| 56|  1|
+| 10| 94| 72| 18|79.79947916666667|23.1|0.595| 56|  0|
+|  0|105| 84| 50|79.79947916666667|27.9|0.741| 62|  1|
+|  4|111| 72| 47|            
+207.0|37.1| 1.39| 56|  1|
+|  4|146| 78| 50|79.79947916666667|38.5| 0.52| 67|  1|
+|  4|146| 92| 50|79.79947916666667|31.2|0.539| 61|  1|
+|  9|134| 74| 33|             
+60.0|25.9| 0.46| 81|  0|
+|  3|128| 78| 50|79.79947916666667|21.1|0.268| 55|  0|
+|  7|150| 78| 29|            
+126.0|35.2|0.692| 54|  1|
+|  6|103| 72| 32|            
+190.0|37.7|0.324| 55|  0|
+|  0|123| 72| 50|79.79947916666667|36.3|0.258| 52|  1|
+|  7|179| 95| 31|79.79947916666667|34.2|0.164| 60|  0|
+|  5|162|104| 50|79.79947916666667|37.7|0.151| 52|  1|
+|  0|161| 50| 50|79.79947916666667|21.9|0.254| 65|  0|
+|  2|108| 80| 50|79.79947916666667|27.0|0.259| 52|  1|
+|  0|173| 78| 32|            
+265.0|46.5|1.159| 58|  0|
+|  0| 57| 60| 50|79.79947916666667|21.7|0.735| 67|  0|
++---+---+---+---+-----------------+----+-----+---+---+
+only showing top 20 rows
+In [10]:
+# 9. Filter using AND condition
+df.filter((col("_c7") > 50) & (col("_c5") < 30)).show()
++---+---+---+---+-----------------+----+-----+---+---+
+|_c0|_c1|_c2|_c3|              
+_c4| _c5|  _c6|_c7|_c8|
++---+---+---+---+-----------------+----+-----+---+---+
+|  8|194| 80| 50|79.79947916666667|26.1|0.551| 67|  0|
+| 10| 94| 72| 18|79.79947916666667|23.1|0.595| 56|  0|
+|  0|105| 84| 50|79.79947916666667|27.9|0.741| 62|  1|
+|  9|134| 74| 33|             
+60.0|25.9| 0.46| 81|  0|
+|  3|128| 78| 50|79.79947916666667|21.1|0.268| 55|  0|
+|  0|161| 50| 50|79.79947916666667|21.9|0.254| 65|  0|
+|  2|108| 80| 50|79.79947916666667|27.0|0.259| 52|  1|
+|  0| 57| 60| 50|79.79947916666667|21.7|0.735| 67|  0|
+|  8|110| 76| 50|79.79947916666667|27.8|0.237| 58|  0|
+|  4|132| 86| 31|79.79947916666667|28.0|0.419| 63|  0|
+|  6|129| 90|  7|            
+326.0|19.6|0.582| 60|  0|
+|  0|137| 84| 27|79.79947916666667|27.3|0.231| 59|  0|
+|  5|114| 74| 50|79.79947916666667|24.9|0.744| 57|  0|
+|  8|125| 96| 50|79.79947916666667| 0.0|0.232| 54|  1|
+|  7|136| 74| 26|            
+135.0|26.0|0.647| 51|  0|
+|  9| 91| 68| 50|79.79947916666667|24.2|  0.2| 58|  0|
+| 12|121| 78| 17|79.79947916666667|26.5|0.259| 62|  0|
+|  5|158| 70| 50|79.79947916666667|29.8|0.207| 63|  0|
+|  7|195| 70| 33|            
+145.0|25.1|0.163| 55|  1|
+|  8|120| 78| 50|79.79947916666667|25.0|0.409| 64|  0|
++---+---+---+---+-----------------+----+-----+---+---+
+only showing top 20 rows
+In [11]:
+# 10. Filter using OR condition
+df.filter((col("_c7") > 50) | (col("_c5") < 30)).show()
++---+---+---+---+-----------------+----+-----+---+---+
+|_c0|_c1|_c2|_c3|              
+_c4| _c5|  _c6|_c7|_c8|
++---+---+---+---+-----------------+----+-----+---+---+
+|  8|196| 76| 29|            
+280.0|37.5|0.605| 57|  1|
+|  0|107| 60| 25|79.79947916666667|26.4|0.133| 23|  0|
+|  3|122| 78| 50|79.79947916666667|23.0|0.254| 40|  0|
+|  3| 96| 56| 34|            
+115.0|24.7|0.944| 39|  0|
+|  3| 81| 86| 16|             
+|  9|171|110| 24|            
+66.0|27.5|0.306| 22|  0|
+240.0|45.4|0.721| 54|  1|
+|  0|124| 70| 20|79.79947916666667|27.4|0.254| 36|  1|
+|  3|113| 44| 13|79.79947916666667|22.4| 0.14| 22|  0|
+|  8|194| 80| 50|79.79947916666667|26.1|0.551| 67|  0|
+|  8|183| 64| 50|79.79947916666667|23.3|0.672| 32|  1|
+|  7|106| 92| 18|79.79947916666667|22.7|0.235| 48|  0|
+|  2|141| 58| 34|            
+128.0|25.4|0.699| 24|  0|
+|  8| 85| 55| 20|79.79947916666667|24.4|0.136| 42|  0|
+|  1|111| 62| 13|            
+182.0|24.0|0.138| 23|  0|
+|  3| 88| 58| 11|             
+|  9|120| 72| 22|             
+54.0|24.8|0.267| 22|  0|
+56.0|20.8|0.733| 48|  0|
+|  2|146| 30| 50|79.79947916666667|27.5| 0.24| 28|  1|
+| 10| 90| 85| 32|79.79947916666667|34.9|0.825| 56|  1|
+| 10| 94| 72| 18|79.79947916666667|23.1|0.595| 56|  0|
+|  1| 95| 66| 13|             
+38.0|19.6|0.334| 25|  0|
++---+---+---+---+-----------------+----+-----+---+---+
+only showing top 20 rows
+In [12]:
+# 11. Filter by number of pregnancies
+# Pregnancies = _c0
+df.filter(col("_c0") -= 2).show()
++---+---+---+---+-----------------+----+-----+---+---+
+|_c0|_c1|_c2|_c3|              
+_c4| _c5|  _c6|_c7|_c8|
++---+---+---+---+-----------------+----+-----+---+---+
+|  2| 84| 50| 23|             
+76.0|30.4|0.968| 21|  0|
+|  2| 81| 72| 15|             
+|  2|141| 58| 34|            
+76.0|30.1|0.547| 25|  0|
+128.0|25.4|0.699| 24|  0|
+|  2|146| 30| 50|79.79947916666667|27.5| 0.24| 28|  1|
+|  2|105| 80| 45|            
+191.0|33.7|0.711| 29|  1|
+|  2|155| 74| 17|             
+96.0|26.6|0.433| 27|  1|
+|  2|115| 64| 22|79.79947916666667|30.8|0.421| 21|  0|
+|  2|108| 62| 10|            
+278.0|25.3|0.881| 22|  0|
+|  2| 83| 65| 28|             
+|  2|100| 70| 52|             
+|  2|110| 74| 29|            
+|  2| 75| 64| 24|             
+|  2|155| 52| 27|            
+|  2| 56| 56| 28|             
+66.0|36.8|0.629| 24|  0|
+57.0|40.5|0.677| 25|  0|
+125.0|32.4|0.698| 27|  0|
+55.0|29.7| 0.37| 33|  0|
+540.0|38.7| 0.24| 25|  1|
+45.0|24.2|0.332| 22|  0|
+|  2|108| 80| 50|79.79947916666667|27.0|0.259| 52|  1|
+|  2|107| 74| 30|            
+100.0|33.6|0.404| 23|  0|
+|  2| 98| 60| 17|            
+120.0|34.7|0.198| 22|  0|
+|  2|158| 90| 50|79.79947916666667|31.6|0.805| 66|  1|
+|  2| 84| 30| 50|79.79947916666667| 0.0|0.304| 21|  0|
+|  2| 94| 68| 18|             
+76.0|26.0|0.561| 21|  0|
++---+---+---+---+-----------------+----+-----+---+---+
+only showing top 20 rows
+In [20]:
+# 12. Combine input features into one column
+# Pregnancies|Glucose|BloodPressure|SkinThickness|Insulin|
+BMI|DiabetesPedigreeF...|Age|Outcome
+# from pyspark.ml.feature import VectorAssembler
+# Remove the existing features column
+if "features" in df.columns:
+df = df.drop("features")
+vectorAssembler = VectorAssembler(
+inputCols=[
+"_c0",
+"_c1",
+"_c2",
+"_c3",
+"_c4",
+"_c5",
+"_c6",
+"_c7"
+],
+outputCol="features",
+handleInvalid="skip"
+)
+df = vectorAssembler.transform(df)
+df.select("features").show()
+|            
++--------------------+
+features|
++--------------------+
+|[8.0,196.0,76.0,2--.|
+|[1.0,180.0,30.0,5--.|
+|[0.0,107.0,60.0,2--.|
+|[3.0,122.0,78.0,5--.|
+|[4.0,137.0,84.0,5--.|
+|[3.0,173.0,78.0,3--.|
+|[4.0,123.0,62.0,5--.|
+|[3.0,96.0,56.0,34--.|
+|[2.0,84.0,50.0,23--.|
+|[13.0,126.0,90.0,--.|
+|[10.0,122.0,68.0,--.|
+|[3.0,81.0,86.0,16--.|
+|[9.0,171.0,110.0,--.|
+|[0.0,124.0,70.0,2--.|
+|[3.0,113.0,44.0,1--.|
+|[1.0,153.0,82.0,4--.|
+|[5.0,130.0,82.0,5--.|
+|[12.0,151.0,70.0,--.|
+|[9.0,165.0,88.0,5--.|
+|[8.0,194.0,80.0,5--.|
++--------------------+
+only showing top 20 rows
+In [21]:
+In [22]:
+# 13. Split the dataset into training and testing data
+train, test = df.randomSplit([0.7, 0.3], seed=42)
+print("Training records:", train.count())
+print("Testing records:", test.count())
+Training records: 569
+Testing records: 199
+# 14. Create the model evaluation function
+def evaluate_model(predictions):
+accuracy =
+MulticlassClassificationEvaluator(labelCol="_c8",metricName="accuracy").eval
+uate(predictions)
+precision =
+MulticlassClassificationEvaluator(labelCol="_c8",metricName="precisionByLabe
+l").evaluate(predictions)
+recall =
+MulticlassClassificationEvaluator(labelCol="_c8",metricName="recallByLabel")
+.evaluate(predictions)
+f1 =
+MulticlassClassificationEvaluator(labelCol="_c8",metricName="f1").evaluate(p
+redictions)
+auc =
+BinaryClassificationEvaluator(labelCol="_c8",metricName="areaUnderROC").eval
+uate(predictions)
+print("Accuracy:", accuracy)
+print("Precision:", precision)
+print("Recall:", recall)
+print("F1 Score:", f1)
+print("AUC:", auc)
+In [28]:
+# 15. Logistic Regression
+lr = LogisticRegression(
+featuresCol="features",
+labelCol="_c8"
+)
+lr_model = lr.fit(train)
+pred = lr_model.transform(test)
+evaluate_model(pred)
+Accuracy: 0.7688442211055276
+Precision: 0.8013698630136986
+Recall: 0.8731343283582089
+F1 Score: 0.7620438755520946
+AUC: 0.8502870264064292
+In [29]:
+In [ ]:
+# 16. Random Forest Classifier
+rf = RandomForestClassifier(
+featuresCol="features",
+labelCol="_c8"
+)
+rf_model = rf.fit(train)
+pred = rf_model.transform(test)
+evaluate_model(pred)
+Accuracy: 0.7788944723618091
+Precision: 0.8040540540540541
+Recall: 0.8880597014925373
+F1 Score: 0.7710403325013426
+AUC: 0.8285878300803673
+# 17. Decision Tree Classifier
+dt = DecisionTreeClassifier(
+featuresCol="features",
+labelCol="_c8"
+)
+dt_model = dt.fit(train)
+pred = dt_model.transform(test)
+evaluate_model(pred)
+In [27]:
+gbt = GBTClassifier(
+featuresCol="features",
+labelCol="_c8"
+)
+gbt_model = gbt.fit(train)
+pred = gbt_model.transform(test)
+evaluate_model(pred)
+Accuracy: 0.7738693467336684
+Precision: 0.8156028368794326
+Recall: 0.8582089552238806
+F1 Score: 0.7703127611449709
+AUC: 0.8322617680826645
+
+=====================================================================
+HADOOP
+============
+Hadoop Mapper & Reducer 
+ 
+1. Display Name, Age, Gender & Diseases from the csv file. 
+Answer: 
+#!/usr/bin/env python3 
+import sys 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Name = col[0] 
+        Age = col[1] 
+        Gender = col[2] 
+        Disease = col[4] 
+        print(Name, Age, Gender, Disease) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+2. List the Name & Age of female patients who have Diabetes. 
+Answer: 
+#!/usr/bin/env python3 
+import sys 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Name = col[0] 
+        Age = col[1] 
+        Gender = col[2] 
+        Disease = col[4] 
+        if Gender == "Female" and Disease == "Diabetes": 
+                print(Name + "\t" + Age) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+3. Find a Patients with billing amount > then 1 lakh and display their 
+Name, Age & Medical Condition. 
+Answer:  
+#!usr/bin/env python3 
+import sys 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Name = col[0] 
+        Age = col[1] 
+        Billing_Amount = float(col[6]) 
+        Medication = col[7] 
+        if Billing_Amount >= 100000: 
+                print(Name + Age + Medication) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+4. Display Name, Age, Gender of patient who have blood type b+. 
+Answer: 
+#!usr/bin/env python3 
+import sys 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Name = col[0] 
+        Age = col[1] 
+        Gender = col[2] 
+        Blood_Type = col[3] 
+        if Blood_Type == "B+": 
+                print(Name + Age + Gender) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+5. Count number of female patients whose age is above 60 and has 
+cancer display their name. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+count = 0 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Name = col[0] 
+        Age = int(col[1]) 
+        Gender = col[2] 
+        Disease = col[4] 
+        if Age > 60 and Gender == "Female" and Disease == "Cancer": 
+                print(Name) 
+                count += 1 
+print(count) 
+ 
+ 
+ 
+ 
+6. Find the total billing amount of all patients. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+total = 0 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Billing_Amount = float(col[6]) 
+        total =+ Billing_Amount 
+print("Total Amount =", total) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+7. Find average billing amount. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+total = 0 
+count = 0 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Billing_Amount = float(col[6]) 
+        total += Billing_Amount 
+        count += 1 
+if count > 0: 
+        average = total / count 
+        print("Average =" + str(average)) 
+ 
+ 
+ 
+ 
+ 
+ 
+8. Find the patient with highest billing amount. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+highest = 0 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Billing_Amount = float(col[6]) 
+        if Billing_Amount > highest: 
+                highest = Billing_Amount 
+print("Highest =" + str(highest)) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+9. Find the patient with lowest billing amount. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+lowest = 0 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Billing_Amount = float(col[6]) 
+        if Billing_Amount < lowest: 
+                lowest = Billing_Amount 
+print("Lowest =" + str(lowest)) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+10. Count the patient of each disease. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+Disease_count = {} 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Disease = col[4] 
+        if Disease in Disease_count: 
+                Disease_count[Disease] += 1 
+        else: 
+                Disease_count[Disease] = 1 
+for Disease, count in Disease_count.items(): 
+        print(Disease + "\t" + str(count)) 
+ 
+ 
+ 
+ 
+ 
+ 
+11. Count the patient blood wise. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+blood_group_count = {} 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Blood_Group = col[3] 
+        if Blood_Group in blood_group_count: 
+                blood_group_count[Blood_Group] += 1 
+        else: 
+                blood_group_count[Blood_Group] = 1 
+for blood_group, count in blood_group_count.items(): 
+        print(blood_group + "\t" + str(count)) 
+ 
+ 
+ 
+ 
+ 
+ 
+12. Find the total billing amount disease wise. 
+Answer: 
+#! usr/bin/env python3 
+import sys 
+disease_billing = {} 
+for line in sys.stdin: 
+        line = line.strip() 
+        col = line.split(",") 
+        if len(col) != 8: 
+                continue 
+        if col[0] == "Name": 
+                continue 
+        Disease = col[4] 
+        Billing_Amount = float(col[6]) 
+        if Disease in disease_billing: 
+                disease_billing[Disease] += Billing_Amount 
+        else: 
+                disease_billing[Disease] = Billing_Amount 
+ 
+for disease, amount in disease_billing.items(): 
+        print(disease + "\t" + str(amount)) 
+ 
+ 
+ 
+ 
+Reducer.py file code  
+#!/usr/bin/env python3 
+import sys 
+for line in sys.stdin: 
+        print(line.strip()) 
+ 
+output: 
+Cat healthcare_dataset.csv | python3 mapper.py | python3 reducer.py 
+OR 
+hadoop jar /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming
+3.2.4.jar \ -input /Deep/healthcare_dataset.csv \ -output /output/result1 \ -mapper mapper.py \ 
+-reducer reducer.py \ -file mapper.py \ -file reducer.py 
